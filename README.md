@@ -62,9 +62,8 @@ scripts/                 generators for fixtures, tokens CSS and the landing pag
 
 ## Requirements
 
-- **Node 22 LTS.** Pinned in `.nvmrc`. Node 20 was specified in the original
-  brief but reached end of life in April 2026, and the Mangrove package requires
-  `>=22`.
+- **Node 26** for local development and GitHub Pages builds. Both use
+  `.nvmrc` (run `nvm use` locally). The workspace still declares Node `>=22`.
 - **pnpm 10.**
 - **React 19.** The brief specified React 18, but Mantine 9 declares
   `peerDependencies.react: ^19.2.0` and will not install on 18 at all, which
