@@ -1,4 +1,4 @@
-import { readFileSync, readdirSync, statSync } from "node:fs";
+import { globSync, readFileSync, readdirSync, statSync } from "node:fs";
 import { join } from "node:path";
 import { JSDOM } from "jsdom";
 
@@ -37,4 +37,18 @@ export function checkDemos(site, prefix, apps = "apps") {
   }
   if (!entries.length) throw new Error("No demo entries found");
   return entries;
+}
+
+// A removed source view disappears from both source-driven checks. Compare
+// the two built inventories too, including a pairing removed in its entirety.
+export function checkViewParity(baseline, candidate) {
+  const views = (site) => new Set(globSync("*/*.html", { cwd: site }));
+  const before = views(baseline);
+  const after = views(candidate);
+  for (const entry of before) {
+    if (!after.has(entry)) throw new Error(`Candidate dropped ${entry}`);
+  }
+  for (const entry of after) {
+    if (!before.has(entry)) throw new Error(`Baseline lacks ${entry}`);
+  }
 }

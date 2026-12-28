@@ -2,7 +2,7 @@ import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { afterEach, beforeEach, expect, test } from "vitest";
-import { checkDemos } from "../scripts/lib/demo-assets.mjs";
+import { checkDemos, checkViewParity } from "../scripts/lib/demo-assets.mjs";
 
 let root;
 const markup = `
@@ -49,4 +49,13 @@ test.each(["demo/chunk.js", "preview-access.css"])("rejects missing %s", (file) 
 
 test("preview scripts cannot stand in for the demo bundle", () => {
   expect(() => check(markup.replace(/<script.*app.js.*<\/script>/, ""))).toThrow(/missing demo script/);
+});
+
+test("a removed source view cannot silently disappear from the comparison", () => {
+  const baseline = join(root, "baseline");
+  mkdirSync(join(baseline, "demo"), { recursive: true });
+  writeFileSync(join(baseline, "demo/index.html"), markup);
+  writeFileSync(join(baseline, "demo/app.html"), markup);
+  check(markup);
+  expect(() => checkViewParity(baseline, join(root, "site"))).toThrow(/dropped demo\/app.html/);
 });

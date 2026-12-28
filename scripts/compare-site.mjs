@@ -4,13 +4,14 @@ import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
 import { CANARY_IDS, WATCHED_PROPERTIES, diffSnapshots } from "../packages/test-harness/src/canaries.ts";
 import { VIEWPORTS } from "../packages/test-harness/src/screenshots.ts";
-import { checkDemos } from "./lib/demo-assets.mjs";
+import { checkDemos, checkViewParity } from "./lib/demo-assets.mjs";
 
 const [, , baseline, candidate = "_site"] = process.argv;
 if (!baseline || resolve(baseline) === resolve(candidate)) {
   throw new Error("Usage: pnpm site:compare <baseline-site> [candidate-site] (distinct directories)");
 }
 const prefix = (process.env.BASE_PREFIX ?? "").replace(/\/+$/, "");
+checkViewParity(baseline, candidate);
 const entries = checkDemos(candidate, prefix);
 checkDemos(baseline, prefix);
 const origin = "https://site.test";
@@ -58,7 +59,8 @@ async function capture(browser, site, entry, viewport) {
   }
 }
 
-const browser = await chromium.launch();
+// Keep the raster path consistent between captures of rounded edges.
+const browser = await chromium.launch({ args: ["--disable-skia-runtime-opts", "--disable-partial-raster"] });
 try {
   for (const entry of entries) {
     for (const { name, width, height } of VIEWPORTS) {
