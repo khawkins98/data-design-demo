@@ -228,8 +228,34 @@ base produces a site that serves but cannot load, which a build exit code will
 not catch. Set `BASE_PREFIX` for a Pages build:
 
 ```sh
-BASE_PREFIX=/data-design-demo pnpm build:apps
+export BASE_PREFIX=/data-design-demo
+pnpm build:apps
+pnpm site:assemble
+pnpm site:check
 ```
+
+The Pages workflow runs `site:check` before uploading the artifact. It checks
+every source HTML entry against the assembled demo scripts, stylesheets, module
+preloads and shared preview files. For a local build, leave `BASE_PREFIX` unset
+for both the build and the checks.
+
+### Compare two assembled sites
+
+Save the baseline `_site` outside the checkout before building the candidate.
+Use the same prefix for both builds and for the comparison. With Chromium
+installed (`pnpm exec playwright install chromium`), run
+
+```sh
+pnpm site:compare /path/to/baseline/_site _site
+```
+
+This optional local check opens both builds in Chromium with external requests
+blocked. It unlocks each preview, waits for visible candidate content, and
+compares full-page screenshots and computed host canary styles at the three
+harness viewports. Differences return a nonzero exit code and print the
+temporary directory containing each screenshot pair. Review differences
+against a repeat capture before attributing them to a dependency change.
+The comparison covers initial renders. Use the app specs for interactions.
 
 ## Test
 

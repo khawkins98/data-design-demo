@@ -21,6 +21,8 @@
     "build:packages": "pnpm -r --filter \"./packages/*\" build",
     "build:apps": "node scripts/build-apps.mjs",
     "site:assemble": "node scripts/build-site.mjs",
+    "site:check": "node scripts/check-site.mjs",
+    "site:compare": "node --experimental-strip-types scripts/compare-site.mjs",
     "site:serve": "vite preview --outDir _site --port 4180",
     "fixtures:generate": "node scripts/generate-fixtures.mjs",
     "tokens:css": "node --experimental-strip-types scripts/generate-tokens-css.mjs",
