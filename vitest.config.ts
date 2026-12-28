@@ -14,6 +14,7 @@ export default defineConfig({
       // Cross-package tests live here because a test importing both host shells
       // cannot sit inside a package either host depends on.
       "tests/**/*.test.ts",
+      "tests/**/*.test.mjs",
       "tests/**/*.test.tsx",
     ],
     // Playwright specs live under apps/*/e2e and are run by `pnpm test:e2e`.
